@@ -18,6 +18,7 @@ TypeScript, React, Vite. Tests run on Vitest with jsdom and Testing Library.
 
 - `src/engine/` game rules: deck, betting, hand evaluation. Pure TypeScript, no React.
 - `src/bots/` opponent player types. Pure TypeScript, no React.
-- `src/` UI components.
+- `src/game/` session controller: seats the hero against bots, runs hands, builds labels and history. Pure TypeScript.
+- `src/ui/` React screens: setup (pick opponents) and the table.
 
 Conventions: strict TypeScript with `erasableSyntaxOnly` (no enums or namespaces). Tests sit next to the code as `*.test.ts(x)`.
