@@ -103,9 +103,12 @@ export interface ArchetypeProfile {
     betRespect: number;
     /** Chance of betting a value hand when checked to (rest are slow-played). */
     valueBetFrequency: number;
-    /** Chance of betting as preflop aggressor when checked to (c-bet). */
+    /**
+     * Chance of betting a non-value hand when checked to as the previous
+     * street's aggressor (flop c-bet, turn/river barrel).
+     */
     cbetFrequency: number;
-    /** Chance of bluffing with weak equity when checked to. */
+    /** Chance of betting a non-value hand when checked to as a non-aggressor (stab/bluff). */
     bluffFrequency: number;
     /** Chance of raising (not just calling) a value hand when facing a bet. */
     raiseFrequency: number;

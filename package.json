@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "sim": "node scripts/simulate.ts"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",

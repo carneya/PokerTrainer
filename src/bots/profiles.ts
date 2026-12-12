@@ -7,24 +7,25 @@ import type { ArchetypeId, ArchetypeProfile } from './types.ts';
  *   tight     rock (tight-passive)   TAG (tight-aggressive)
  *   loose     station (loose-passive) LAG (loose-aggressive)
  *
- * Preflop numbers are anchored on commonly quoted 6-max HUD stats
- * (VPIP / PFR / 3-bet). Postflop numbers are first-pass tuning guesses and
- * should be revisited once bots play against each other in simulation.
+ * Numbers are tuned with the bot-vs-bot simulation (`npm run sim`, see
+ * src/sim/) so each type's measured HUD stats land in the ranges in
+ * src/sim/targets.ts. Preflop inputs sit a little above the target VPIP/PFR
+ * because facing raises at a real table narrows what a type actually plays.
  */
 export const PROFILES: Record<ArchetypeId, ArchetypeProfile> = {
   tag: {
     id: 'tag',
     label: 'Tight-Aggressive',
     description: 'Plays few hands but plays them hard. Raises rather than limps, bets for value, bluffs selectively.',
-    preflop: { vpip: 20, pfr: 16, threeBet: 6, continueVsRaise: 14, openSizeBb: 2.5, threeBetMultiplier: 3 },
+    preflop: { vpip: 25, pfr: 19, threeBet: 7, continueVsRaise: 14, openSizeBb: 2.5, threeBetMultiplier: 3 },
     postflop: {
       valueThreshold: 0.65,
       callMargin: 0,
-      betRespect: 0.35,
-      valueBetFrequency: 0.85,
-      cbetFrequency: 0.65,
-      bluffFrequency: 0.12,
-      raiseFrequency: 0.5,
+      betRespect: 0.25,
+      valueBetFrequency: 0.9,
+      cbetFrequency: 0.5,
+      bluffFrequency: 0.23,
+      raiseFrequency: 0.45,
       betSizePot: 0.66,
     },
   },
@@ -32,15 +33,15 @@ export const PROFILES: Record<ArchetypeId, ArchetypeProfile> = {
     id: 'lag',
     label: 'Loose-Aggressive',
     description: 'Plays many hands and applies constant pressure. Frequent raises, c-bets and bluffs.',
-    preflop: { vpip: 32, pfr: 26, threeBet: 11, continueVsRaise: 22, openSizeBb: 2.5, threeBetMultiplier: 3 },
+    preflop: { vpip: 33, pfr: 27, threeBet: 11, continueVsRaise: 22, openSizeBb: 2.5, threeBetMultiplier: 3 },
     postflop: {
       valueThreshold: 0.58,
-      callMargin: -0.03,
-      betRespect: 0.25,
+      callMargin: 0,
+      betRespect: 0.15,
       valueBetFrequency: 0.9,
-      cbetFrequency: 0.8,
-      bluffFrequency: 0.3,
-      raiseFrequency: 0.6,
+      cbetFrequency: 0.75,
+      bluffFrequency: 0.6,
+      raiseFrequency: 0.25,
       betSizePot: 0.75,
     },
   },
@@ -48,15 +49,15 @@ export const PROFILES: Record<ArchetypeId, ArchetypeProfile> = {
     id: 'rock',
     label: 'Tight-Passive (Rock)',
     description: 'Waits for premium hands, rarely raises, folds to pressure without a strong hand.',
-    preflop: { vpip: 12, pfr: 5, threeBet: 2.5, continueVsRaise: 8, openSizeBb: 3, threeBetMultiplier: 3 },
+    preflop: { vpip: 12, pfr: 6, threeBet: 2.5, continueVsRaise: 10, openSizeBb: 3, threeBetMultiplier: 3 },
     postflop: {
-      valueThreshold: 0.75,
-      callMargin: 0.08,
-      betRespect: 0.5,
-      valueBetFrequency: 0.55,
-      cbetFrequency: 0.35,
-      bluffFrequency: 0.02,
-      raiseFrequency: 0.15,
+      valueThreshold: 0.77,
+      callMargin: 0.1,
+      betRespect: 0.45,
+      valueBetFrequency: 0.35,
+      cbetFrequency: 0.25,
+      bluffFrequency: 0.03,
+      raiseFrequency: 0.03,
       betSizePot: 0.5,
     },
   },
@@ -64,16 +65,16 @@ export const PROFILES: Record<ArchetypeId, ArchetypeProfile> = {
     id: 'station',
     label: 'Loose-Passive (Calling Station)',
     description: 'Plays too many hands and calls too often. Rarely raises or bluffs, hates to fold.',
-    preflop: { vpip: 45, pfr: 6, threeBet: 1.5, continueVsRaise: 35, openSizeBb: 3, threeBetMultiplier: 3 },
+    preflop: { vpip: 52, pfr: 6, threeBet: 1.5, continueVsRaise: 42, openSizeBb: 3, threeBetMultiplier: 3 },
     postflop: {
-      valueThreshold: 0.8,
-      callMargin: -0.15,
-      betRespect: 0.05,
-      valueBetFrequency: 0.4,
-      cbetFrequency: 0.25,
-      bluffFrequency: 0.03,
-      raiseFrequency: 0.1,
-      betSizePot: 0.5,
+      valueThreshold: 0.72,
+      callMargin: -0.08,
+      betRespect: 0.1,
+      valueBetFrequency: 0.55,
+      cbetFrequency: 0,
+      bluffFrequency: 0.06,
+      raiseFrequency: 0.15,
+      betSizePot: 0.6,
     },
   },
 };
@@ -84,4 +85,16 @@ export const POSITION_RANGE_FACTOR = {
   middle: 0.9,
   late: 1.3,
   blinds: 1.0,
+} as const;
+
+/**
+ * Multiplier on betRespect by street. Equity is measured against random
+ * hands, but a bettor's range narrows as the hand goes on, so later-street
+ * bets deserve more credit. Tuned with the bot-vs-bot simulation (src/sim/).
+ */
+export const STREET_RESPECT_FACTOR = {
+  preflop: 1,
+  flop: 1,
+  turn: 2.0,
+  river: 2.8,
 } as const;
