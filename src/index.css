@@ -1,0 +1,7 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #f4f4f4;
+  background: #0b5d33;
+}
+body { margin: 0; }
+.app { max-width: 960px; margin: 0 auto; padding: 2rem; }
