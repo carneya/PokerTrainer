@@ -1,7 +1,7 @@
 import type { Action, ArchetypeProfile, Bot, DecisionView, Rng } from './types.ts';
 import { inTopPercent } from './preflop.ts';
 import { estimateEquity } from './equity.ts';
-import { PROFILES, POSITION_RANGE_FACTOR } from './profiles.ts';
+import { PROFILES, POSITION_RANGE_FACTOR, STREET_RESPECT_FACTOR } from './profiles.ts';
 
 /**
  * One bot implementation driven entirely by an ArchetypeProfile. The four
@@ -55,14 +55,20 @@ export class ParametricBot implements Bot {
 
     if (view.toCall === 0) {
       if (isValue && rng() < p.valueBetFrequency) return this.bet(view, betSize);
-      if (view.wasPreviousAggressor && rng() < p.cbetFrequency) return this.bet(view, betSize);
-      if (rng() < p.bluffFrequency) return this.bet(view, betSize);
+      if (isValue) return { type: 'check' }; // slow-play
+      // Non-value hands: the previous street's aggressor continues (c-bet or
+      // barrel) at cbetFrequency; anyone else stabs at bluffFrequency.
+      const stab = view.wasPreviousAggressor ? p.cbetFrequency : p.bluffFrequency;
+      if (rng() < stab) return this.bet(view, betSize);
       return { type: 'check' };
     }
 
     const currentBet = view.committedThisStreet + view.toCall;
     const potBeforeBet = Math.max(1, view.pot - view.toCall);
-    const respect = p.betRespect * Math.min(2, view.toCall / potBeforeBet);
+    // A bet on a later street comes from a narrower, stronger range than a
+    // random hand, so it is credited more (see STREET_RESPECT_FACTOR).
+    const respect =
+      p.betRespect * STREET_RESPECT_FACTOR[view.street] * Math.min(2, view.toCall / potBeforeBet);
     if (strength - respect >= p.valueThreshold && rng() < p.raiseFrequency) {
       const potAfterCall = view.pot + view.toCall;
       return this.raiseTo(view, currentBet + Math.round(potAfterCall * p.betSizePot));
