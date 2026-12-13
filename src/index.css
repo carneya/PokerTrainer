@@ -9,9 +9,16 @@
   -webkit-tap-highlight-color: transparent;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100dvh; }
+body { margin: 0; min-height: 100dvh; overscroll-behavior-y: none; }
 button, select, input { font: inherit; }
-.app { max-width: 960px; margin: 0 auto; padding: 0.75rem; }
+.app {
+  max-width: 960px; margin: 0 auto; padding: 0.75rem;
+  /* Keep clear of the notch and home indicator when installed full screen. */
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
 .muted { color: #b9cbbf; }
 .small { font-size: 0.85rem; margin: 0.25rem 0 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

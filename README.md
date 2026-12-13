@@ -15,6 +15,19 @@ TypeScript, React, Vite. Tests run on Vitest with jsdom and Testing Library.
 - `npm run build` type-checks and builds to `dist/`
 - `npm run sim -- [hands] [seed]` runs bot-vs-bot tables and prints each opponent type's HUD stats against its targets
 
+## Play on your phone
+
+Every push to `main` builds, tests and deploys to GitHub Pages via `.github/workflows/deploy.yml`:
+https://carneya.github.io/PokerTrainer/
+
+The site is an installable web app (manifest, icons, offline service worker in `public/`).
+- iPhone (Safari): Share, then Add to Home Screen.
+- Android (Chrome): menu, then Install app (or Add to Home screen).
+
+After a deploy, the installed app picks up the new version on its next launch with a connection.
+
+One-time setup: repo Settings, Pages, Source: GitHub Actions.
+
 ## Layout
 
 - `src/engine/` game rules: deck, betting, hand evaluation. Pure TypeScript, no React.
