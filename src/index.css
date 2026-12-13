@@ -131,6 +131,13 @@ button, select, input { font: inherit; }
 .win { color: #6ee26e; }
 .loss { color: #ff9c9c; }
 .waiting { text-align: center; }
+.topbar__toggle { display: flex; align-items: center; gap: 0.25rem; cursor: pointer; }
+.equity {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0.25rem 0.75rem;
+  margin-bottom: 0.5rem; font-size: 0.85rem; text-align: center;
+}
+.equity__main strong { font-size: 1.1rem; color: var(--gold); }
+.equity__odds { font-weight: 600; }
 .log { font-size: 0.85rem; background: #0004; border-radius: 8px; padding: 0.5rem 0.75rem; }
 .log summary { cursor: pointer; }
 .log ol { margin: 0.5rem 0 0; padding-left: 1.4rem; max-height: 14rem; overflow: auto; }

@@ -3,7 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 
 describe('App', () => {
-  beforeEach(() => vi.useFakeTimers())
+  beforeEach(() => {
+    vi.useFakeTimers()
+    localStorage.clear()
+  })
   afterEach(() => {
     cleanup()
     vi.useRealTimers()
@@ -40,5 +43,36 @@ describe('App', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Deal/ }))
     expect(screen.getByText(/Hand 2/)).toBeInTheDocument()
+  })
+
+  it('shows equity only when toggled on, and remembers the choice', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Sit down' }))
+    const toggle = screen.getByRole('checkbox', { name: 'Equity' })
+    expect(toggle).not.toBeChecked()
+    expect(screen.queryByTestId('equity')).not.toBeInTheDocument()
+
+    fireEvent.click(toggle)
+    expect(screen.getByTestId('equity')).toHaveTextContent(/calculating/)
+    act(() => vi.advanceTimersByTime(1))
+    expect(screen.getByTestId('equity')).toHaveTextContent(/Equity \d+% vs \d random hands?/)
+    expect(localStorage.getItem('pokertrainer.showEquity')).toBe('1')
+
+    cleanup()
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Sit down' }))
+    expect(screen.getByRole('checkbox', { name: 'Equity' })).toBeChecked()
+  })
+
+  it('hides equity once the hero folds', () => {
+    localStorage.setItem('pokertrainer.showEquity', '1')
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Sit down' }))
+    for (let i = 0; i < 50 && !screen.queryByRole('button', { name: 'Fold' }); i++) act(() => vi.advanceTimersByTime(1500))
+    const fold = screen.queryByRole('button', { name: 'Fold' })
+    if (!fold) return // hand ended before the hero had to act
+    expect(screen.getByTestId('equity')).toBeInTheDocument()
+    fireEvent.click(fold)
+    expect(screen.queryByTestId('equity')).not.toBeInTheDocument()
   })
 })
