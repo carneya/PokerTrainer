@@ -1,7 +1,10 @@
 import { useEffect, useReducer, useState } from 'react';
 import type { Action } from '../engine/index.ts';
 import { GameSession, HERO_ID, archetypeLabel } from '../game/session.ts';
+import { potOddsToCall } from '../game/equity.ts';
 import { ActionBar } from './ActionBar.tsx';
+import { EquityPanel } from './EquityPanel.tsx';
+import { useEquity, useShowEquity } from './useEquity.ts';
 import { CardSlot, PlayingCard } from './PlayingCard.tsx';
 
 const SPEEDS = { slow: 1200, normal: 700, fast: 250 } as const;
@@ -16,6 +19,7 @@ export function TableScreen({ session, onLeave }: Props) {
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const [speed, setSpeed] = useState<Speed>('normal');
   const [showLog, setShowLog] = useState(false);
+  const [showEquity, setShowEquity] = useShowEquity();
   const hand = session.hand;
   const done = !hand || hand.isComplete;
 
@@ -49,6 +53,12 @@ export function TableScreen({ session, onLeave }: Props) {
   const winners = new Set(hand?.result?.pots.flatMap((p) => p.winners) ?? []);
   const sessionNet = done ? session.heroStack - session.heroBuyIns : 0;
 
+  // Equity is shown while the hero is still live in an unfinished hand.
+  const heroLive = !done && !!heroState && !heroState.folded && heroState.holeCards.length === 2;
+  const liveOpponents = hand ? hand.players.filter((p) => p.id !== HERO_ID && !p.folded).length : 0;
+  const equity = useEquity(heroState?.holeCards, hand?.board ?? [], liveOpponents, showEquity && heroLive);
+  const needed = legal && legal.callAmount > 0 ? potOddsToCall(hand!.pot, legal.callAmount) : null;
+
   return (
     <section className="table-screen">
       <header className="topbar">
@@ -59,6 +69,10 @@ export function TableScreen({ session, onLeave }: Props) {
           Hand {session.handNumber} · Blinds {session.config.smallBlind}/{session.config.bigBlind}
           {done && ` · Session ${sessionNet >= 0 ? '+' : ''}${sessionNet}`}
         </span>
+        <label className="topbar__toggle">
+          <input type="checkbox" checked={showEquity} onChange={(e) => setShowEquity(e.target.checked)} />
+          Equity
+        </label>
         <label className="topbar__speed">
           <span className="sr-only">Bot speed</span>
           <select value={speed} onChange={(e) => setSpeed(e.target.value as Speed)} aria-label="Bot speed">
@@ -137,6 +151,7 @@ export function TableScreen({ session, onLeave }: Props) {
       </div>
 
       <div className="controls">
+        {showEquity && heroLive && <EquityPanel result={equity} opponents={liveOpponents} needed={needed} />}
         {legal && heroState ? (
           <ActionBar
             legal={legal}
